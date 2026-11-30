@@ -679,8 +679,21 @@ export function App() {
   function startEditMaster(m: Master) { setEditingMaster(m); setMName(m.name); setMCalories(String(m.calories)); setMProtein(m.protein != null ? String(m.protein) : ""); setMFat(m.fat != null ? String(m.fat) : ""); setMCarbs(m.carbs != null ? String(m.carbs) : ""); setMSalt(m.salt != null ? String(m.salt) : ""); setMNutritionEstimated(m.nutritionEstimated); setMSaltEstimated(m.saltEstimated); setMSaltEstError(""); setMMealType(m.lastMealType); setShowMasterForm(true); setMasterFormError(""); window.scrollTo({ top: 0, behavior: "smooth" }); }
   function saveMaster() { if (editingMaster) updateMasterMut.mutate(); else createMasterMut.mutate(); }
 
+  // 4つの追加パネル（食事フォーム・写真・よくある食品・マスター）は排他的に開く。
+  // どれかを開くときは、開いていたほかのパネルを閉じる（写真パネルを閉じるときは
+  // 進行中の解析も取りやめるため resetPhoto を呼ぶ）。
+  function closeOtherPanels(except: "form" | "photo" | "quick" | "masters") {
+    if (except !== "form") setShowForm(false);
+    if (except !== "photo") {
+      if (showPhoto) resetPhoto();
+      setShowPhoto(false);
+    }
+    if (except !== "quick") setShowQuick(false);
+    if (except !== "masters") setShowMasters(false);
+  }
+
   function resetForm() { setName(""); setCalories(""); setProtein(""); setFat(""); setCarbs(""); setSalt(""); setNutritionEstimated(false); setSaltEstimated(false); setSaltBasis(""); setSaltEstError(""); setPortion(1); setEditing(null); setShowForm(false); setSuggestOpen(false); setFormError(""); }
-  function startEdit(m: Meal) { const p = m.portion ?? 1; setEditing(m); setName(m.name); setPortion(p); setFormError(""); setCalories(String(unscaleKcal(m.calories, p))); setProtein(m.protein != null ? String(unscaleMacro(m.protein, p) ?? "") : ""); setFat(m.fat != null ? String(unscaleMacro(m.fat, p) ?? "") : ""); setCarbs(m.carbs != null ? String(unscaleMacro(m.carbs, p) ?? "") : ""); setSalt(m.salt != null ? String(unscaleMacro(m.salt, p) ?? "") : ""); setNutritionEstimated(m.nutritionEstimated); setSaltEstimated(m.saltEstimated); setSaltBasis(""); setSaltEstError(""); setMealType(m.mealType); setShowForm(true); setSuggestOpen(false); window.scrollTo({ top: 0, behavior: "smooth" }); }
+  function startEdit(m: Meal) { const p = m.portion ?? 1; closeOtherPanels("form"); setEditing(m); setName(m.name); setPortion(p); setFormError(""); setCalories(String(unscaleKcal(m.calories, p))); setProtein(m.protein != null ? String(unscaleMacro(m.protein, p) ?? "") : ""); setFat(m.fat != null ? String(unscaleMacro(m.fat, p) ?? "") : ""); setCarbs(m.carbs != null ? String(unscaleMacro(m.carbs, p) ?? "") : ""); setSalt(m.salt != null ? String(unscaleMacro(m.salt, p) ?? "") : ""); setNutritionEstimated(m.nutritionEstimated); setSaltEstimated(m.saltEstimated); setSaltBasis(""); setSaltEstError(""); setMealType(m.mealType); setShowForm(true); setSuggestOpen(false); window.scrollTo({ top: 0, behavior: "smooth" }); }
 
   function addRecent(item: RecentItem, t: MealType) {
     addMut.mutate({ name: item.name, calories: item.calories, protein: item.protein, fat: item.fat, carbs: item.carbs, salt: item.salt, nutritionEstimated: item.nutritionEstimated, saltEstimated: item.saltEstimated, mealType: t, portion: instantPortion, targetDate: date });
@@ -981,10 +994,10 @@ export function App() {
 
             {/* Add buttons */}
             <div className="grid grid-cols-2 gap-2 mt-4">
-              <button onClick={() => { resetForm(); setShowForm(v => !v); }} className="rounded-2xl bg-[var(--accent)] text-white py-3.5 font-display font-black shadow text-sm">＋ 食事を記録</button>
-              <button aria-expanded={showPhoto} onClick={() => { if (showPhoto) { resetPhoto(); setShowPhoto(false); } else { setShowPhoto(true); } }} className="rounded-2xl bg-[var(--accent2)] text-white py-3.5 font-display font-black shadow text-sm">📸 写真で記録</button>
-              <button onClick={() => setShowQuick(v => !v)} className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] py-3.5 font-display font-black shadow-sm text-sm">🍱 よくある食品</button>
-              <button onClick={() => setShowMasters(v => !v)} className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] py-3.5 font-display font-black shadow-sm text-sm">📚 マスター{day.masters.length > 0 ? `（${day.masters.length}）` : ""}</button>
+              <button onClick={() => { resetForm(); closeOtherPanels("form"); setShowForm(true); }} className="rounded-2xl bg-[var(--accent)] text-white py-3.5 font-display font-black shadow text-sm">＋ 食事を記録</button>
+              <button aria-expanded={showPhoto} onClick={() => { if (showPhoto) { resetPhoto(); setShowPhoto(false); } else { closeOtherPanels("photo"); setShowPhoto(true); } }} className="rounded-2xl bg-[var(--accent2)] text-white py-3.5 font-display font-black shadow text-sm">📸 写真で記録</button>
+              <button onClick={() => { if (!showQuick) closeOtherPanels("quick"); setShowQuick(v => !v); }} className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] py-3.5 font-display font-black shadow-sm text-sm">🍱 よくある食品</button>
+              <button onClick={() => { if (!showMasters) closeOtherPanels("masters"); setShowMasters(v => !v); }} className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] py-3.5 font-display font-black shadow-sm text-sm">📚 マスター{day.masters.length > 0 ? `（${day.masters.length}）` : ""}</button>
             </div>
 
             {showPhoto && (
@@ -1150,7 +1163,7 @@ export function App() {
             {showForm && (
               <section className="mt-3 rounded-2xl bg-[var(--surface)] border-2 border-[var(--accent)] p-4">
                 <h2 className="font-display font-black">{editing ? "記録を編集" : "食事を記録"}</h2>
-                {!editing && <button onClick={() => { resetForm(); setShowPhoto(true); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="mt-2 text-xs font-bold text-[var(--accent2)] underline">📸 写真から推定して入力する</button>}
+                {!editing && <button onClick={() => { resetForm(); closeOtherPanels("photo"); setShowPhoto(true); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="mt-2 text-xs font-bold text-[var(--accent2)] underline">📸 写真から推定して入力する</button>}
                 <div className="flex gap-1.5 mt-3 flex-wrap">
                   {(Object.keys(MEAL_LABEL) as MealType[]).map(t => (
                     <button key={t} onClick={() => setMealType(t)} className={`px-3 py-2 rounded-full text-sm font-bold border ${mealType === t ? "bg-[var(--accent)] text-white border-transparent" : "border-[var(--border)]"}`}>{MEAL_LABEL[t].emoji} {MEAL_LABEL[t].label}</button>
