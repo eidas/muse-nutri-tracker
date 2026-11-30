@@ -996,8 +996,8 @@ export function App() {
             <div className="grid grid-cols-2 gap-2 mt-4">
               <button onClick={() => { resetForm(); closeOtherPanels("form"); setShowForm(true); }} className="rounded-2xl bg-[var(--accent)] text-white py-3.5 font-display font-black shadow text-sm">＋ 食事を記録</button>
               <button aria-expanded={showPhoto} onClick={() => { if (showPhoto) { resetPhoto(); setShowPhoto(false); } else { closeOtherPanels("photo"); setShowPhoto(true); } }} className="rounded-2xl bg-[var(--accent2)] text-white py-3.5 font-display font-black shadow text-sm">📸 写真で記録</button>
-              <button onClick={() => { if (!showQuick) closeOtherPanels("quick"); setShowQuick(v => !v); }} className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] py-3.5 font-display font-black shadow-sm text-sm">🍱 よくある食品</button>
-              <button onClick={() => { if (!showMasters) closeOtherPanels("masters"); setShowMasters(v => !v); }} className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] py-3.5 font-display font-black shadow-sm text-sm">📚 マスター{day.masters.length > 0 ? `（${day.masters.length}）` : ""}</button>
+              <button onClick={() => { if (!showQuick) closeOtherPanels("quick"); setShowQuick(v => !v); }} className="rounded-2xl bg-[var(--quick-bg)] border border-[var(--quick-border)] py-3.5 font-display font-black shadow-sm text-sm">🍱 よくある食品</button>
+              <button onClick={() => { if (!showMasters) closeOtherPanels("masters"); setShowMasters(v => !v); }} className="rounded-2xl bg-[var(--master-bg)] border border-[var(--master-border)] py-3.5 font-display font-black shadow-sm text-sm">📚 マスター{day.masters.length > 0 ? `（${day.masters.length}）` : ""}</button>
             </div>
 
             {showPhoto && (

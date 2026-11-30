@@ -33,6 +33,10 @@
   --border: #f0e6db;
   --accent: #ea580c;
   --accent2: #15803d;
+  --quick-bg: #fdf3c4;
+  --quick-border: #f0df9a;
+  --master-bg: #dceefb;
+  --master-border: #a9d3ef;
   --radius: 16px;
   --space-surface: var(--surface);
   --space-surface-alt: var(--surface2);
@@ -50,6 +54,10 @@
     --border: #44382f;
     --accent: #fb923c;
     --accent2: #4ade80;
+    --quick-bg: #4a3d16;
+    --quick-border: #6e5c22;
+    --master-bg: #1d3a4d;
+    --master-border: #2f5a76;
   }
 }
 body { font-family: var(--font-body); background: var(--bg); color: var(--text); }
