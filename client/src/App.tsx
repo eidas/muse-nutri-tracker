@@ -288,6 +288,18 @@ export function App() {
   const [mMealType, setMMealType] = useState<MealType>("lunch");
   const [masterFormError, setMasterFormError] = useState("");
   const [masterToast, setMasterToast] = useState("");
+  // マスターから食事を追加したときの完了トースト（メイン画面用）
+  const [addToast, setAddToast] = useState("");
+  const addToastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  function showAddToast(message: string) {
+    if (addToastTimerRef.current) clearTimeout(addToastTimerRef.current);
+    setAddToast(message);
+    addToastTimerRef.current = setTimeout(() => setAddToast(""), 4000);
+  }
+  function dismissAddToast() {
+    if (addToastTimerRef.current) { clearTimeout(addToastTimerRef.current); addToastTimerRef.current = null; }
+    setAddToast("");
+  }
 
   // form state
   const [name, setName] = useState("");
@@ -376,6 +388,9 @@ export function App() {
     setShowWeightForm(false);
     setConfirmDel(null);
     setSuggestOpen(false);
+    setShowMasters(false);
+    setMasterQuery("");
+    dismissAddToast();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [date]);
 
@@ -671,7 +686,22 @@ export function App() {
     addMut.mutate({ name: item.name, calories: item.calories, protein: item.protein, fat: item.fat, carbs: item.carbs, salt: item.salt, nutritionEstimated: item.nutritionEstimated, saltEstimated: item.saltEstimated, mealType: t, portion: instantPortion, targetDate: date });
   }
   function addMaster(m: Master, t: MealType) {
-    addMut.mutate({ name: m.name, calories: m.calories, protein: m.protein, fat: m.fat, carbs: m.carbs, salt: m.salt, nutritionEstimated: m.nutritionEstimated, saltEstimated: m.saltEstimated, mealType: t, masterId: m.id, portion: instantPortion, targetDate: date });
+    // 追加時点の割合と換算カロリーを保持する（成功後にトーストへ表示するため。
+    // 割合は成功時に1食分へ戻るので、保持しておかないと表示がずれる）。
+    const portionAtAdd = instantPortion;
+    const scaled = scaleKcal(m.calories, portionAtAdd);
+    addMut.mutate(
+      { name: m.name, calories: m.calories, protein: m.protein, fat: m.fat, carbs: m.carbs, salt: m.salt, nutritionEstimated: m.nutritionEstimated, saltEstimated: m.saltEstimated, mealType: t, masterId: m.id, portion: portionAtAdd, targetDate: date },
+      {
+        onSuccess: () => {
+          // マスターパネルの入力値をクリアし、パネルを閉じて、追加内容をトーストで知らせる
+          setMasterQuery("");
+          setInstantPortion(1);
+          setShowMasters(false);
+          showAddToast(`${m.name}を${MEAL_LABEL[t].label}に追加しました（${scaled.toLocaleString()} kcal${portionAtAdd !== 1 ? `・${portionLabel(portionAtAdd)}` : ""}）`);
+        },
+      },
+    );
   }
   function addQuick(f: typeof QUICK_FOODS[number], t: MealType) {
     // クイック食品の値は一般的な目安＝推定として記録する（食塩も成分からの推定値）
@@ -1314,6 +1344,13 @@ export function App() {
           </>
         )}
       </main>
+      {addToast && (
+        <div role="status" aria-live="polite" className="fixed inset-x-4 bottom-6 z-50 mx-auto flex max-w-md items-center gap-2 rounded-2xl bg-[#14532d] px-4 py-3 text-white shadow-lg dark:bg-green-800">
+          <span aria-hidden="true" className="shrink-0 text-base">✓</span>
+          <span className="flex-1 min-w-0 text-sm font-bold leading-snug break-words">{addToast}</span>
+          <button type="button" aria-label="追加の通知を閉じる" onClick={dismissAddToast} className="shrink-0 rounded-full px-2 py-1 text-sm font-bold opacity-80">✕</button>
+        </div>
+      )}
     </div>
   );
 }
