@@ -1100,7 +1100,7 @@ export function App() {
               </section>
             )}
             {showQuick && (
-              <section className="mt-3 rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-3">
+              <section className="mt-3 rounded-2xl bg-[var(--surface)] border-2 border-[var(--quick-panel-border)] p-3 shadow-md">
                 <div className="flex gap-1.5 mb-3 flex-wrap">
                   {(Object.keys(MEAL_LABEL) as MealType[]).map(t => (
                     <button key={t} onClick={() => setMealType(t)} className={`px-3 py-1.5 rounded-full text-xs font-bold border ${mealType === t ? "bg-[var(--accent)] text-white border-transparent" : "border-[var(--border)]"}`}>{MEAL_LABEL[t].emoji} {MEAL_LABEL[t].label}に追加</button>
@@ -1124,7 +1124,7 @@ export function App() {
             )}
 
             {showMasters && (
-              <section className="mt-3 rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-3">
+              <section className="mt-3 rounded-2xl bg-[var(--surface)] border-2 border-[var(--master-panel-border)] p-3 shadow-md">
                 <div className="flex gap-1.5 mb-3 flex-wrap">
                   {(Object.keys(MEAL_LABEL) as MealType[]).map(t => (
                     <button key={t} onClick={() => setMealType(t)} className={`px-3 py-1.5 rounded-full text-xs font-bold border ${mealType === t ? "bg-[var(--accent)] text-white border-transparent" : "border-[var(--border)]"}`}>{MEAL_LABEL[t].emoji} {MEAL_LABEL[t].label}に追加</button>
